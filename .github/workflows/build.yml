@@ -26,6 +26,27 @@ jobs:
       - name: Build the installer
         run: npm run build:win
 
+      # Everything above tests the source. This tests the file users receive.
+      - name: Install from the .exe and launch the installed app
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist/*.exe | Select-Object -First 1
+          Write-Host "running $($setup.Name) silently"
+          Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait
+
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter "Hello World.exe" -ErrorAction SilentlyContinue |
+                 Select-Object -First 1
+          if (-not $app) { throw "the installer did not put the app anywhere we can find" }
+          Write-Host "installed at $($app.FullName)"
+
+          Start-Process -FilePath $app.FullName
+          Start-Sleep -Seconds 15
+          if (-not (Get-Process "Hello World" -ErrorAction SilentlyContinue)) {
+            throw "INSTALLED APP DID NOT START"
+          }
+          Write-Host "INSTALLED APP IS RUNNING"
+          Stop-Process -Name "Hello World" -Force
+
       - name: Upload the installer
         uses: actions/upload-artifact@v4
         with:
@@ -57,6 +78,35 @@ jobs:
 
       - name: Build the installer
         run: npm run build:mac
+
+      # Everything above tests the source. This tests the file users receive.
+      # Apple Silicon refuses to run an unsigned binary, so the signature check
+      # has to happen on the packaged app, not on the source.
+      - name: Install from the .dmg and launch the installed app
+        run: |
+          DMG=$(ls dist/*.dmg | head -1)
+          echo "mounting $DMG"
+          hdiutil attach "$DMG" -nobrowse -mountpoint /Volumes/HWTest
+          cp -R "/Volumes/HWTest/Hello World.app" /Applications/
+          hdiutil detach /Volumes/HWTest
+
+          echo "--- code signature ---"
+          codesign -dv --verbose=4 "/Applications/Hello World.app"
+          codesign --verify --deep --strict --verbose=2 "/Applications/Hello World.app"
+
+          echo "--- chips the app supports ---"
+          lipo -archs "/Applications/Hello World.app/Contents/MacOS/Hello World"
+
+          echo "--- launching ---"
+          open -a "/Applications/Hello World.app"
+          sleep 15
+          if pgrep -x "Hello World" > /dev/null; then
+            echo "INSTALLED APP IS RUNNING"
+          else
+            echo "INSTALLED APP DID NOT START"
+            exit 1
+          fi
+          pkill -x "Hello World" || true
 
       - name: Upload the installer
         uses: actions/upload-artifact@v4

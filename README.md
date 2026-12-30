@@ -92,6 +92,9 @@ and a real Apple Silicon Mac to:
    all three version numbers
 2. Save a screenshot of the running app
 3. Build the installer
+4. **Install from that installer and launch the installed app.** On macOS this
+   also checks the code signature is present and that the binary carries both
+   chips. Steps 1–3 test the source; this step tests the file users receive
 
 Four files come out of each run, downloadable from the **Actions** tab:
 
@@ -112,8 +115,15 @@ npm run smoke
 
 ## About the security warnings
 
-These builds are **not code-signed**, so both systems warn before the first run.
-This is normal for an internal demo and does not mean anything is wrong.
+These builds carry no certificate from Microsoft or Apple, so both systems warn
+before the first run. This is normal for an internal demo and does not mean
+anything is wrong.
+
+The macOS build **is** ad-hoc signed (`"identity": "-"` in `package.json`). That
+is a signature the build makes for itself, with no certificate behind it. It
+does not remove the warning below, but it is **required** — Apple Silicon Macs
+refuse to launch a binary with no signature at all, showing "the app is damaged"
+with no way to continue.
 
 | System | What you see | How to get past it |
 | --- | --- | --- |
