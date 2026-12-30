@@ -1,0 +1,65 @@
+{
+  "name": "hello-world-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hello World desktop app for Windows and macOS, built with Electron.",
+  "author": "AVSS Tech",
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "node scripts/smoke.js",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.57.0"
+  },
+  "build": {
+    "appId": "com.avsstech.helloworld",
+    "productName": "Hello World",
+    "copyright": "Copyright © 2026 AVSS Tech",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "HelloWorld-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hello World"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.developer-tools",
+      "identity": null,
+      "artifactName": "HelloWorld-${version}.${ext}"
+    },
+    "dmg": {
+      "title": "Hello World"
+    }
+  }
+}

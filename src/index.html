@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'"
+    />
+    <title>Hello World</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="drag-strip"></div>
+
+    <main class="card">
+      <div class="badge">
+        <span class="dot"></span>
+        Hello World Desktop
+      </div>
+
+      <h1>Hello, World</h1>
+
+      <p class="subtitle">
+        Running natively on <strong id="platform">—</strong>
+        <span class="arch" id="arch"></span>
+      </p>
+
+      <div class="divider"></div>
+
+      <ul class="chips">
+        <li><span class="chip-label">Electron</span><span class="chip-value" id="v-electron">—</span></li>
+        <li><span class="chip-label">Chromium</span><span class="chip-value" id="v-chrome">—</span></li>
+        <li><span class="chip-label">Node</span><span class="chip-value" id="v-node">—</span></li>
+      </ul>
+    </main>
+
+    <footer class="footer">One codebase · Windows &amp; macOS</footer>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
